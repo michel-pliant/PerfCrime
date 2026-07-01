@@ -1,0 +1,86 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "PerfCrime API",
+      "detail": "Start de API met debugger op http://localhost:5080",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/src/PerfCrime.Api/bin/Debug/net8.0/PerfCrime.Api.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}/src/PerfCrime.Api",
+      "stopAtEntry": false,
+      "console": "integratedTerminal",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5080"
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+https?://\\S+?(:\\d+)",
+        "uriFormat": "http://localhost%s/scoreboard"
+      }
+    },
+    {
+      "name": "Load: threadpool (demo)",
+      "detail": "Zet /suspects/threadpool onder druk (c=60, 60s)",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/tools/PerfCrime.LoadTest/bin/Debug/net8.0/loadtest.dll",
+      "args": ["http://localhost:5080/suspects/threadpool", "-c", "60", "-d", "60"],
+      "cwd": "${workspaceFolder}/tools/PerfCrime.LoadTest",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Load: kies verdachte",
+      "detail": "Kies een endpoint om onder druk te zetten",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/tools/PerfCrime.LoadTest/bin/Debug/net8.0/loadtest.dll",
+      "args": ["http://localhost:5080/suspects/${input:suspect}", "-c", "50", "-d", "30"],
+      "cwd": "${workspaceFolder}/tools/PerfCrime.LoadTest",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Benchmark: baseline vastleggen",
+      "detail": "Meet alle endpoints en schrijf baseline.json",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/tools/PerfCrime.Benchmark/bin/Debug/net8.0/benchmark.dll",
+      "args": ["--save-baseline"],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Benchmark: score t.o.v. baseline",
+      "detail": "Meet alle endpoints en toon de score",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "build",
+      "program": "${workspaceFolder}/tools/PerfCrime.Benchmark/bin/Debug/net8.0/benchmark.dll",
+      "args": [],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "🚀 Alles starten (API + load + scoreboard)",
+      "configurations": ["PerfCrime API", "Load: threadpool (demo)"],
+      "stopAll": true
+    }
+  ],
+  "inputs": [
+    {
+      "id": "suspect",
+      "type": "pickString",
+      "description": "Welke verdachte onder druk zetten?",
+      "options": ["cpu", "threadpool", "memory", "database", "mystery"],
+      "default": "threadpool"
+    }
+  ]
+}

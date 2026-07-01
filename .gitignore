@@ -1,0 +1,17 @@
+# .NET build output
+bin/
+obj/
+*.user
+
+# Benchmark baseline is hardware-specifiek — genereer 'm vers op de dag met
+# `benchmark --save-baseline` (zie README). Niet inchecken.
+baseline.json
+
+# IDE
+.vs/
+.idea/
+*.suo
+
+# OS
+Thumbs.db
+.DS_Store

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PerfCrime — Scorebord 🔎</title>
+  <style>
+    :root {
+      --bg: #0f1220; --panel: #171a2b; --panel2: #1e2238; --ink: #e7e9f3;
+      --muted: #9aa0bd; --line: #2a2f4a; --accent: #ffd54a; --good: #4ade80;
+      --bad: #f87171; --gold: #ffd700; --silver: #cfd3dc; --bronze: #cd7f32;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(1200px 600px at 70% -10%, #1b2140 0%, var(--bg) 60%);
+      color: var(--ink); min-height: 100vh; padding: 24px;
+    }
+    h1 { margin: 0 0 2px; font-size: 26px; letter-spacing: .3px; }
+    .sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel2) 100%);
+      border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; color: var(--accent); }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 9px; border: 1px solid var(--line);
+      background: #0e1120; color: var(--ink); font-size: 14px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    button {
+      cursor: pointer; border: none; border-radius: 9px; padding: 10px 14px;
+      font-weight: 600; font-size: 14px;
+    }
+    .primary { background: var(--accent); color: #221c00; width: 100%; margin-top: 14px; }
+    .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    .danger { background: transparent; color: var(--bad); border: 1px solid var(--line); }
+    .bar { display: flex; gap: 8px; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); font-size: 14px; }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .rank { width: 34px; font-weight: 800; font-size: 16px; }
+    .r1 { color: var(--gold); } .r2 { color: var(--silver); } .r3 { color: var(--bronze); }
+    .pts { font-weight: 800; color: var(--good); }
+    .trap { color: var(--gold); font-weight: 700; }
+    .team { font-weight: 600; }
+    .empty { color: var(--muted); font-style: italic; padding: 18px 8px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+    details { margin-top: 14px; }
+    summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+    .formula { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px;
+      background: #0e1120; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; color: var(--muted); }
+    .foot { color: var(--muted); font-size: 12px; margin-top: 18px; text-align: center; }
+    .pill { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>🔎 PerfCrime — Scorebord</h1>
+    <p class="sub">The Slow Detective &nbsp;•&nbsp; <em>Performanceproblemen zijn geen mening. Het zijn meetproblemen.</em></p>
+
+    <div class="grid">
+      <!-- ── Invoer ─────────────────────────────────────────── -->
+      <div class="card">
+        <h2>Score invoeren</h2>
+
+        <label for="team">Team</label>
+        <input id="team" placeholder="bv. De Debuggende Detectives" />
+
+        <label for="mode">Format</label>
+        <select id="mode">
+          <option value="A">Format A — Diagnose-race</option>
+          <option value="B">Format B — Fix-race</option>
+        </select>
+
+        <!-- Format A: puntenkaart -->
+        <div id="formatA">
+          <label>Verdachte (categorie)</label>
+          <select id="suspect">
+            <option value="cpu">CPU-bound</option>
+            <option value="threadpool">Thread-pool starvation</option>
+            <option value="memory">Memory pressure</option>
+            <option value="database">N+1 database</option>
+            <option value="mystery">Mystery / valstrik</option>
+          </select>
+          <div class="row">
+            <div><label><input type="checkbox" id="diag" style="width:auto"> Diagnose (10)</label></div>
+            <div><label><input type="checkbox" id="proof" style="width:auto"> Bewijs (5)</label></div>
+          </div>
+          <div class="row">
+            <div><label><input type="checkbox" id="root" style="width:auto"> Root cause (10)</label></div>
+            <div><label><input type="checkbox" id="trapA" style="width:auto"> Valstrik vermeden (+10)</label></div>
+          </div>
+        </div>
+
+        <!-- Format B: benchmark -->
+        <div id="formatB" style="display:none">
+          <label for="endpoint">Endpoint</label>
+          <select id="endpoint">
+            <option value="cpu">cpu</option>
+            <option value="threadpool">threadpool</option>
+            <option value="memory">memory</option>
+            <option value="database">database</option>
+            <option value="mystery">mystery</option>
+          </select>
+          <div class="row">
+            <div>
+              <label for="baseP95">baseline p95 (ms)</label>
+              <input id="baseP95" type="number" step="0.1" placeholder="uit baseline" />
+            </div>
+            <div>
+              <label for="myP95">jouw p95 (ms)</label>
+              <input id="myP95" type="number" step="0.1" placeholder="na fix" />
+            </div>
+          </div>
+          <div class="row">
+            <div><label><input type="checkbox" id="noReg" style="width:auto"> Geen regressie (+5)</label></div>
+            <div><label><input type="checkbox" id="trapB" style="width:auto"> Valstrik vermeden (+10)</label></div>
+          </div>
+          <p class="hint">Tip: draai <code>benchmark --save-baseline</code> vóór de fix en <code>benchmark</code> erna.
+            De tool print de p95-waarden die je hier overtikt.</p>
+        </div>
+
+        <button class="primary" onclick="addScore()">➕ Toevoegen aan scorebord</button>
+
+        <details>
+          <summary>Scoreformule &amp; puntensysteem</summary>
+          <p class="hint">Format B fix-punten:</p>
+          <div class="formula">punten = (baseline_p95 − jouw_p95) / baseline_p95 × 100</div>
+          <p class="hint">
+            Format A: diagnose 10 • bewijs 5 • root cause 10 • valstrik vermeden +10<br>
+            Format B: fix-score (formule, max ~100) • geen regressie +5 • valstrik vermeden +10
+          </p>
+        </details>
+      </div>
+
+      <!-- ── Ranglijst ─────────────────────────────────────── -->
+      <div class="card">
+        <h2>Ranglijst &nbsp;<span class="pill" id="count">0 inzendingen</span></h2>
+        <table>
+          <thead>
+            <tr>
+              <th class="rank">#</th>
+              <th>Team</th>
+              <th>Format</th>
+              <th>Detail</th>
+              <th class="num">Punten</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr><td colspan="5" class="empty">Nog geen inzendingen. Voeg links de eerste score toe.</td></tr>
+          </tbody>
+        </table>
+        <div class="bar">
+          <button class="ghost" onclick="exportJson()">⬇ Exporteren (JSON)</button>
+          <button class="ghost" onclick="document.getElementById('imp').click()">⬆ Importeren</button>
+          <input id="imp" type="file" accept="application/json" style="display:none" onchange="importJson(event)" />
+          <button class="danger" onclick="resetAll()">🗑 Wissen</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="foot">Standalone &amp; offline — dubbelklik het bestand. Scores worden lokaal in je browser bewaard (localStorage).</p>
+  </div>
+
+  <script>
+    // Echte lokale HTML-pagina → localStorage is prima (zie CONTEXT.md).
+    const KEY = 'perfcrime.scores.v1';
+    let scores = load();
+
+    const $ = (id) => document.getElementById(id);
+
+    $('mode').addEventListener('change', () => {
+      const b = $('mode').value === 'B';
+      $('formatB').style.display = b ? 'block' : 'none';
+      $('formatA').style.display = b ? 'none' : 'block';
+    });
+
+    function load() {
+      try { return JSON.parse(localStorage.getItem(KEY)) || []; }
+      catch { return []; }
+    }
+    function save() { localStorage.setItem(KEY, JSON.stringify(scores)); }
+
+    function addScore() {
+      const team = $('team').value.trim();
+      if (!team) { alert('Vul een teamnaam in.'); return; }
+      const mode = $('mode').value;
+
+      if (mode === 'A') {
+        let pts = 0;
+        if ($('diag').checked) pts += 10;
+        if ($('proof').checked) pts += 5;
+        if ($('root').checked) pts += 10;
+        if ($('trapA').checked) pts += 10;
+        scores.push({
+          team, mode: 'A',
+          detail: $('suspect').value + (($('trapA').checked) ? ' • valstrik ✔' : ''),
+          trap: $('trapA').checked, pts
+        });
+      } else {
+        const base = parseFloat($('baseP95').value);
+        const mine = parseFloat($('myP95').value);
+        if (!(base > 0) || !(mine >= 0)) { alert('Vul geldige p95-waarden in.'); return; }
+        let pts = (base - mine) / base * 100;
+        pts = Math.round(pts * 10) / 10;
+        let extra = 0;
+        if ($('noReg').checked) extra += 5;
+        if ($('trapB').checked) extra += 10;
+        scores.push({
+          team, mode: 'B',
+          detail: `${$('endpoint').value}: ${base}→${mine} ms` + ($('trapB').checked ? ' • valstrik ✔' : ''),
+          trap: $('trapB').checked, pts: pts + extra
+        });
+      }
+      save(); render();
+      $('team').value = '';
+    }
+
+    function render() {
+      const tbody = $('rows');
+      $('count').textContent = scores.length + (scores.length === 1 ? ' inzending' : ' inzendingen');
+      if (scores.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" class="empty">Nog geen inzendingen. Voeg links de eerste score toe.</td></tr>';
+        return;
+      }
+      const sorted = [...scores].sort((a, b) => b.pts - a.pts);
+      tbody.innerHTML = sorted.map((s, i) => {
+        const rankClass = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1);
+        const detail = s.trap ? `<span class="trap">${s.detail}</span>` : s.detail;
+        const idx = scores.indexOf(s);
+        return `<tr>
+          <td class="rank ${rankClass}">${medal}</td>
+          <td class="team">${esc(s.team)}</td>
+          <td><span class="pill">Format ${s.mode}</span></td>
+          <td>${detail}</td>
+          <td class="num pts">${s.pts.toFixed(1)}
+            <button class="ghost" style="padding:2px 6px;margin-left:6px" onclick="del(${idx})">✕</button>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    function del(i) { scores.splice(i, 1); save(); render(); }
+    function resetAll() {
+      if (confirm('Alle scores wissen?')) { scores = []; save(); render(); }
+    }
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(scores, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'perfcrime-scores.json';
+      a.click();
+    }
+    function importJson(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data)) { scores = data; save(); render(); }
+          else alert('Ongeldig bestand.');
+        } catch { alert('Kon JSON niet lezen.'); }
+      };
+      reader.readAsText(file);
+    }
+    function esc(s) { return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+    render();
+  </script>
+</body>
+</html>

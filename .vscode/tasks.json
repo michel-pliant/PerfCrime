@@ -1,0 +1,41 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "detail": "dotnet build (hele solution)",
+      "type": "process",
+      "command": "dotnet",
+      "args": [
+        "build",
+        "${workspaceFolder}/PerfCrime.sln",
+        "/property:GenerateFullPaths=true",
+        "/consoleloggerparameters:NoSummary"
+      ],
+      "problemMatcher": "$msCompile",
+      "presentation": { "reveal": "silent" },
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "open-scoreboard",
+      "detail": "Open het scorebord (http://localhost:5080/scoreboard) — API moet draaien",
+      "type": "process",
+      "command": "cmd",
+      "args": ["/c", "start", "", "http://localhost:5080/scoreboard"],
+      "windows": {
+        "command": "cmd",
+        "args": ["/c", "start", "", "http://localhost:5080/scoreboard"]
+      },
+      "osx": {
+        "command": "open",
+        "args": ["http://localhost:5080/scoreboard"]
+      },
+      "linux": {
+        "command": "xdg-open",
+        "args": ["http://localhost:5080/scoreboard"]
+      },
+      "presentation": { "reveal": "silent", "close": true },
+      "problemMatcher": []
+    }
+  ]
+}
