@@ -34,7 +34,7 @@ public static class MemoryCrime
 
         for (int i = 0; i < rows; i++)
         {
-            report += $"row {i}: {new string('x', 200)}\n"; // <-- had StringBuilder moeten zijn
+            report += $"row {i}: {new string('x', 200)}\n"; 
         }
 
         return report.Length;

@@ -24,13 +24,11 @@ public static class ThreadPoolCrime
     {
         app.MapGet("/suspects/threadpool", () =>
         {
-            // BLOCKING call op async werk -> houdt een thread-pool thread bezet.
             string data = SlowDependencyAsync().Result;
             return Results.Ok(new { suspect = "threadpool", data });
         });
     }
 
-    // Simuleert een trage I/O-dependency (DB, externe API, bestand).
     private static async Task<string> SlowDependencyAsync()
     {
         await Task.Delay(250);

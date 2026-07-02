@@ -25,7 +25,6 @@ public static class DatabaseCrime
         {
             int count = items ?? 50;
 
-            // "Query 1": haal de lijst met order-ids op.
             int[] orderIds = await QueryOrderIdsAsync(count);
 
             var orders = new List<object>(orderIds.Length);

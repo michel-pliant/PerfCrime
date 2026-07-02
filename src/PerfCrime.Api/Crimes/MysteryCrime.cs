@@ -40,7 +40,6 @@ public static class MysteryCrime
         });
     }
 
-    // Simuleert het ophalen van reference data uit een trage bron (config service / DB).
     private static async Task<ReferenceData> GetReferenceDataAsync()
     {
         await Task.Delay(250);

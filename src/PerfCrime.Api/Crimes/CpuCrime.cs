@@ -32,7 +32,7 @@ public static class CpuCrime
         for (int n = 2; n < upTo; n++)
         {
             bool isPrime = true;
-            for (int d = 2; d < n ; d++) // <-- had 'd * d <= n' moeten zijn
+            for (int d = 2; d < n * n ; d++) 
             {
                 if (n % d == 0)
                 {
